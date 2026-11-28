@@ -1,14 +1,14 @@
 # Four determinant conjectures of Zhi-Wei Sun (OEIS A225776, A228884, A228885, A360278)
 
-**Status (27 November 2026).** The proofs below were found and written by Claude (Anthropic, model Claude Fable 5.2) in a research session run by Ivan Grigin. Two other Claude instances (Claude Opus 5.5) re-derived every statement independently and then formalised all four theorems in Lean 4 with Mathlib; the Lean files in [lean/](lean) compile without `sorry` and use only the standard axioms. There has been no external peer review. In the OEIS these statements are recorded as conjectures of Zhi-Wei Sun (2013, 2023) and of R. Oudra (2025) without a resolution note; no further literature search was made, and Theorems B, C and D are short enough that they may well have been noticed before.
+**Status (27 November 2026).** The proofs below were found and written by Claude (Anthropic, model Claude Fable 5.2) in a research session run by Ivan Grigin. Two other Claude instances (Claude Opus 5.5) re-derived every statement independently and then formalised all four theorems in Lean 4 with Mathlib; the Lean files in [lean/](lean) compile without `sorry` and use only the standard axioms. Positivity in Theorem A (Step 5) was added on 28 November 2026: found by Claude Fable 5.2, re-derived by one Claude Opus 5.5 instance and formalised in Lean by another. There has been no external peer review. In the OEIS these statements are recorded as conjectures of Zhi-Wei Sun (2013, 2023) and of R. Oudra (2025) without a resolution note; no further literature search was made, and Theorems B, C and D are short enough that they may well have been noticed before.
 
 ## A. Hankel determinants of power sums of binomial coefficients (A225776)
 
 For r ≥ 2 let f_r(k) = Σ_j C(k,j)^r and a(r, n) = det[f_r(i+j)]_{0≤i,j≤n}. Sun conjectured that a(r, n)/2^n is a positive odd integer for all r > 1 and n ≥ 0. For r = 3 (Franel numbers) Zhu and Sun (2018) proved the stronger statement that a(3, n)/6^n is a positive odd integer.
 
-**Theorem A.** For all r ≥ 2 and n ≥ 0, a(r, n) ≡ 2^n (mod 2^(n+1)); that is, a(r, n)/2^n is an odd integer. More generally this holds for the Hankel determinants of any integer sequence f with f(m) ≡ C(2m, m) (mod 4) for all m.
+**Theorem A.** For all r ≥ 2 and n ≥ 0, a(r, n) > 0 and a(r, n) ≡ 2^n (mod 2^(n+1)); that is, a(r, n)/2^n is a positive odd integer, as Sun conjectured. The congruence holds more generally for the Hankel determinants of any integer sequence f with f(m) ≡ C(2m, m) (mod 4) for all m.
 
-Positivity for r ≥ 4 is not proved here.
+The congruence is proved in Steps 1–4 and positivity in Step 5 (added on 28 November 2026).
 
 *Proof.* **Step 1: f_r(m) ≡ C(2m, m) (mod 4).** Since f_2(m) = C(2m, m), compare termwise: if C(m,j) is even, both C(m,j)^r and C(m,j)² are divisible by 4. If it is odd, C(m,j)² ≡ 1 (mod 8), so C(m,j)^r − C(m,j)² ≡ 0 (mod 4) for even r and ≡ C(m,j) − 1 (mod 4) for odd r. The terms with C(m,j) ≡ 3 (mod 4) each contribute 2 (mod 4), and their number is even: the map j ↦ m − j preserves C(m,j), and its only possible fixed point j = m/2 has C(m, m/2) even for m ≥ 1.
 
@@ -22,7 +22,25 @@ Positivity for r ≥ 4 is not proved here.
 \det(\Delta + 4M) = \sum_{S} 4^{|S|}\,\det M_S \prod_{i\notin S}\Delta_{ii},
 ```
 
-the term S = ∅ is 2^n and every other term is divisible by 4^|S|·2^(n−|S|) = 2^(n+|S|). ∎
+the term S = ∅ is 2^n and every other term is divisible by 4^|S|·2^(n−|S|) = 2^(n+|S|). This proves the congruence.
+
+**Step 5: positivity.** For a ∈ ℤ^r put U_i(a) = Σ_{m∈ℤ} Π_{t=1}^{r} C(i, a_t + m), a finite sum (C(i, x) = 0 unless 0 ≤ x ≤ i). It depends only on the class of a modulo the diagonal ℤ·(1, …, 1). We claim
+
+```math
+f_r(i+j) = \sum_{[a]\,\in\,\mathbb{Z}^r/\mathbb{Z}(1,\dots,1)} U_i(a)\,U_j(a).
+```
+
+Indeed, by Vandermonde C(i+j, l) = Σ_x C(i, x)·C(j, l−x), so C(i+j, l)^r = Σ_{a∈ℤ^r} Π_t C(i, a_t)·C(j, l−a_t). Sum over l and write a = a⁰ + m·(1, …, 1) with a⁰ running over representatives of the classes:
+
+```math
+f_r(i+j) = \sum_{[a^0]}\ \sum_m \prod_t \binom{i}{a^0_t+m}\ \sum_l \prod_t \binom{j}{l-m-a^0_t}.
+```
+
+After the shift l′ = l − m the inner sum over l does not depend on m; by the symmetry C(j, x) = C(j, j−x) and the substitution m′ = j − l′ it equals U_j(a⁰). This proves the claim.
+
+So the Hankel matrix H_n = [f_r(i+j)] equals BᵀB, where B has a row for every class [a] (finitely many are non-zero) and columns i = 0, …, n, with entries U_i(a). Hence H_n is positive semidefinite. Now take the rows a = (d, 0, …, 0), d = 0, …, n; these classes are distinct because r ≥ 2. Here U_i(d, 0, …, 0) = Σ_m C(i, d+m)·C(i, m)^(r−1), and a term is non-zero only if m ≥ 0 and d + m ≤ i: the value is 1 for d = i and 0 for d > i. This square block of B is unitriangular, so B is injective, H_n is positive definite and a(r, n) > 0. ∎
+
+*Remark.* The identity says that f_r(k) is the k-th moment of the real random variable X = Π_t (1 + e^{iθ_t}) on the subtorus Σθ_t = 0, where X is real because its conjugate is e^{−iΣθ_t}·X. For r = 1 the statement fails: f_1(k) = 2^k and the determinants vanish for n ≥ 1.
 
 ## B. The determinant of [gcd(i − j, n)] (A228884)
 
@@ -80,24 +98,24 @@ where L are the Lucas numbers: the linear terms give (α^(2n+1) − β^(2n+1))/�
 
 ## Checks
 
-[verify.py](verify.py) (log: [run.log](run.log)), Python 3 standard library, exact integer arithmetic: `python3 verify.py`. Theorem A: the congruence f_r(m) ≡ C(2m,m) (mod 4) for m < 64 and the determinants for 2 ≤ r ≤ 9, n < 24; the Gram matrix of t_k for r = 2. Theorem B: the eigenvalue product against the determinant for n ≤ 26 and against the OEIS terms; the divisibility and the prime-factor bound for n ≤ 60. Theorem C: the formula against the determinant for n ≤ 30 and against the OEIS terms. Theorem D: all three identities for A = 1, …, 5 and n ≤ 12 (n ≤ 15 for Fibonacci).
+[verify.py](verify.py) (log: [run.log](run.log)), Python 3 standard library, exact integer arithmetic: `python3 verify.py`. Theorem A: the congruence f_r(m) ≡ C(2m,m) (mod 4) for m < 64 and the determinants for 2 ≤ r ≤ 9, n < 24; the Gram matrix of t_k for r = 2; and, in [positivity_check.py](positivity_check.py) (log: [positivity_check.log](positivity_check.log)), the identity of Step 5 for r = 2, …, 5 and i, j ≤ 4 (≤ 3 for r = 5), the unitriangular rows, and a(r, n) > 0 with a(r, n)/2^n odd for 2 ≤ r ≤ 8, n ≤ 8. Theorem B: the eigenvalue product against the determinant for n ≤ 26 and against the OEIS terms; the divisibility and the prime-factor bound for n ≤ 60. Theorem C: the formula against the determinant for n ≤ 30 and against the OEIS terms. Theorem D: all three identities for A = 1, …, 5 and n ≤ 12 (n ≤ 15 for Fibonacci).
 
 ## Lean
 
-All four theorems are proved in Lean 4.36.0 with Mathlib (commit `fc4f59e`), from the definitions of the OEIS entries, without `sorry` and with the standard axioms only (`propext`, `Classical.choice`, `Quot.sound`). Each file was compiled twice, by its author and independently in the same pinned environment (`lake env lean < file>`); a from-scratch `lake build` of this folder has not been run.
+All four theorems are proved in Lean 4.36.0 with Mathlib (commit `fc4f59e`), from the definitions of the OEIS entries, without `sorry` and with the standard axioms only (`propext`, `Classical.choice`, `Quot.sound`). The comments in `A225776.lean` cite `PROOFS.md` and `POSITIVITY.md`; these are Steps 1–4 and Step 5 of Section A. Each file was compiled twice, by its author and independently in the same pinned environment (`lake env lean < file>`); a from-scratch `lake build` of this folder has not been run.
 
 | Theorem | File | Main statements |
 |---|---|---|
-| A (A225776) | [lean/A225776.lean](lean/A225776.lean) | `oeis_A225776`: det[f_r(i+j)] ≡ 2^n (mod 2^(n+1)) for r ≥ 2; `hankel_modEq` (any f ≡ C(2m,m) mod 4) |
+| A (A225776) | [lean/A225776.lean](lean/A225776.lean) | `oeis_A225776_full`: for r ≥ 2, det[f_r(i+j)] > 0, det ≡ 2^n (mod 2^(n+1)) and det = 2^n·(2t+1) with t ≥ 0; its parts `oeis_A225776_pos`, `oeis_A225776`; `hankel_modEq` (any f ≡ C(2m,m) mod 4) |
 | B (A228884) | [lean/A228884.lean](lean/A228884.lean) | `a_pos`, `a_dvd`, `prime_dvd_lt` |
 | C (A228885) | [lean/A228885.lean](lean/A228885.lean) | `formula`, `sign_pos` |
 | D (A360278) | [lean/A360278.lean](lean/A360278.lean) | `conj1`, `conj2`, `conj3` |
 
-Not formalised: the second form Π_{d|n} φ(d)^φ(n/d) of the product in Theorem C. Not proved anywhere: positivity in Theorem A for r ≥ 4.
+Not formalised: the second form Π_{d|n} φ(d)^φ(n/d) of the product in Theorem C.
 
 ## Credits and references
 
-The conjectures are due to Zhi-Wei Sun (A225776, A228884, A228885: 2013; A360278: 2023); the formulas of Theorem C were conjectured by Ridouane Oudra (2025). For r = 3 the statement of Theorem A, in the stronger form with 6^n, was proved by Bao-Xuan Zhu and Zhi-Wei Sun. Positivity of the determinants of Theorem A for r ≥ 4, which is also part of Sun's conjecture, remains open.
+The conjectures are due to Zhi-Wei Sun (A225776, A228884, A228885: 2013; A360278: 2023); the formulas of Theorem C were conjectured by Ridouane Oudra (2025). For r = 3 the statement of Theorem A, in the stronger form with 6^n, was proved by Bao-Xuan Zhu and Zhi-Wei Sun. For r ≥ 4 no proof of positivity was found in the literature in a short search; the moment argument of Step 5 is simple enough that positivity may have been known to specialists, so the new part of Theorem A is in the first place the congruence, and the fact that the conjecture is now proved in full for every r ≥ 2.
 
 - B.-X. Zhu and Z.-W. Sun, [Hankel-type determinants for some combinatorial sequences](https://arxiv.org/abs/1609.06810), Int. J. Number Theory 14 (2018), 1265–1277.
 - H. Wang and Z.-W. Sun, [Evaluations of some Toeplitz-type determinants](https://arxiv.org/abs/2206.12317), arXiv:2206.12317.

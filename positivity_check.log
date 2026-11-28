@@ -1,0 +1,5 @@
+r = 2 : Gram identity and unitriangular rows OK for i, j <= 4
+r = 3 : Gram identity and unitriangular rows OK for i, j <= 4
+r = 4 : Gram identity and unitriangular rows OK for i, j <= 4
+r = 5 : Gram identity and unitriangular rows OK for i, j <= 3
+det > 0 and det / 2^n odd for 2 <= r <= 8, 0 <= n <= 8
